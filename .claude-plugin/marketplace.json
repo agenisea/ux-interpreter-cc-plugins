@@ -1,0 +1,15 @@
+{
+  "name": "ux-interpreter-marketplace",
+  "description": "UX Interpreter - Extract design tokens from any website using Playwright MCP vision workflows",
+  "owner": {
+    "name": "Patrick Peña",
+    "url": "https://github.com/agenisea"
+  },
+  "plugins": [
+    {
+      "name": "ux-interpreter",
+      "source": "./claude-code/plugins/ux-interpreter",
+      "description": "Visual language interpreter that navigates websites like a human and translates what it sees into quantitative, build-ready design blueprints"
+    }
+  ]
+}

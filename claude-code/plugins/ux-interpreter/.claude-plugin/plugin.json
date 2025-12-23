@@ -1,0 +1,31 @@
+{
+  "name": "ux-interpreter",
+  "version": "1.0.0",
+  "description": "Extract design tokens and UI patterns from websites using Playwright MCP vision workflows. Navigate like a human, see like a designer, output build-ready tokens.",
+  "author": {
+    "name": "Patrick Peña",
+    "url": "https://github.com/agenisea"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/agenisea/ux-interpreter-cc-plugins",
+  "keywords": [
+    "ux",
+    "ui",
+    "design-tokens",
+    "design-system",
+    "playwright",
+    "vision",
+    "typography",
+    "colors",
+    "spacing",
+    "competitive-analysis",
+    "claude-code",
+    "mcp"
+  ],
+  "commands": [
+    "./commands/ux-interpreter.md"
+  ],
+  "agents": [
+    "./agents/ux-interpreter.md"
+  ]
+}
