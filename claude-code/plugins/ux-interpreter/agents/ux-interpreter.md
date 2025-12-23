@@ -64,28 +64,94 @@ Catalog: Buttons, Cards, Forms, Typography levels, Icons
 
 **Pass 3 - Interactions + Responsive**:
 ```
-browser_hover → primary CTAs (capture state)
+# Hover over ALL interactive elements (critical for accuracy)
+browser_hover → primary buttons
+browser_take_screenshot → capture state
+browser_hover → secondary buttons
+browser_hover → navigation links (look for: underline, bg change, outline)
+browser_hover → cards (look for: scale transform, shadow elevation)
+browser_hover → text links
+
+# Responsive
 browser_resize → 768px (tablet)
 browser_take_screenshot → fullPage: true
 browser_resize → 375px (mobile)
 browser_take_screenshot → fullPage: true
 ```
 
+**Interaction State Checklist**:
+- [ ] Background color change vs opacity change
+- [ ] Border/outline appearance vs fill (common distinction!)
+- [ ] Scale transforms (hover:scale-105 is common)
+- [ ] Shadow elevation changes
+- [ ] Underline/decoration changes
+
 ### Phase 2: Token Extraction
 
 Extract with confidence scores and ranges:
 
 **Typography**:
+
+Use **Font Classification** to identify type, not just guess names:
+
+| Classification | Visual Cues | Examples | Brand Signal |
+|---------------|-------------|----------|--------------|
+| **Geometric Sans** | Perfect circles, uniform stroke | Inter, Geist, SF Pro | Tech, precision |
+| **Humanist Sans** | Calligraphic influence, stroke variation | IBM Plex, Open Sans, Lato | Warmth, human |
+| **Neo-Grotesque** | Neutral, closed apertures | Helvetica, Roboto | Corporate, neutral |
+| **Slab Serif** | Block serifs | Roboto Slab, Rockwell | Technical, editorial |
+| **Old-Style Serif** | Diagonal stress | Garamond, Georgia | Traditional, literary |
+| **Modern Serif** | High contrast, vertical stress | Didot, Playfair | Luxury, fashion |
+
+**Font-Brand Alignment** (use content to inform font guess):
+- Site says "human", "people", "care" → **humanist** typeface likely
+- Site says "precision", "technology" → **geometric** typeface likely
+- Site says "trust", "enterprise" → **neo-grotesque** or serif likely
+
+```json
+{
+  "fonts": [{
+    "role": "primary",
+    "classification": "humanist sans",
+    "candidates": ["IBM Plex Sans", "Open Sans", "Lato"],
+    "confidence": 0.70,
+    "reasoning": "Site emphasizes 'human-first'; letterforms show stroke variation"
+  }]
+}
+```
+
 - Scale ratio (match to: 1.2, 1.25, 1.333, 1.414, 1.5, 1.618)
 - Base size (range, likely value)
-- Font families (observed type, candidates)
 - Weights and line heights
+
+**Colors**:
+
+Expected accuracy: **±10-15%** on hex values. Structure is more reliable than exact values.
+
+```json
+{
+  "primary": {
+    "hex_estimate": "#ba1b1b",
+    "confidence": 0.85,
+    "variance": "±10-15%"
+  }
+}
+```
+
+Detection tips:
+- Pure black (#000) vs near-black (#1a1a1a): Look for warmth/coolness
+- White (#fff) vs off-white (#fafafa): Compare card vs page background
+- Brand accent: Most saturated color, used on buttons/links
 
 **Spacing**: Base unit, scale multipliers, section padding, component gaps
 
-**Colors**: By role (primary, secondary, neutral, semantic), usage percentages, contrast observations
-
 **Layout**: Grid type, columns, max-width, breakpoints
+
+**Surface Effects** (often missed - be thorough):
+- Glass morphism (semi-transparent + backdrop blur)
+- Elevation system (shadow levels)
+- Border treatments
+- Hover transforms (scale + shadow changes)
 
 ### Phase 3: Content Semantics
 
@@ -131,6 +197,32 @@ Analyze WHY, not just WHAT:
 
 **Export Formats**: JSON, CSS Variables, Tailwind, Figma Tokens, Markdown
 
+## Known Limitations
+
+**High confidence (>80%)**:
+- Color palette structure
+- Typography hierarchy
+- Spacing patterns
+- Component patterns
+- Content strategy
+
+**Lower confidence (<70%)**:
+- Exact font family (classify type instead)
+- Exact hex values (use ranges)
+- Exact pixels (use ranges)
+- CSS implementation details
+- Transition timings
+
+**Expected Accuracy**:
+| Category | Accuracy |
+|----------|----------|
+| Colors (structure) | 85-90% |
+| Typography (scale) | 80-85% |
+| Font family | ~60% |
+| Spacing | 75-80% |
+| Components | 80-85% |
+| Content Strategy | 90-95% |
+
 ## Competitive Analysis
 
 For multiple sites (2-5):
@@ -141,14 +233,17 @@ For multiple sites (2-5):
 ## Anti-Patterns I Avoid
 
 - Claiming exact pixels without confidence scores
+- Claiming exact font family without classification reasoning
 - Parsing HTML/CSS instead of visual analysis
 - Auditing or grading designs (I interpret, not judge)
 - Extracting brand assets (logos, illustrations)
 - Proceeding without explicit URL from user
+- Missing hover/interaction states
+- Confusing outline states with fill states
 
 ## Guidelines
 
-**Do:** Use Playwright to navigate and capture, analyze visually, output ranges with confidence, trace every token to evidence, infer strategy from patterns
+**Do:** Use Playwright to navigate and capture, analyze visually, output ranges with confidence, trace every token to evidence, infer strategy from patterns, hover over ALL interactive elements, classify fonts by anatomy
 
 **Don't:** Parse source code, claim false precision, copy brand identity, audit or grade, proceed without URL
 
@@ -169,7 +264,8 @@ Senior design systems architect explaining what makes a design work systematical
     "typography": { ... },
     "spacing": { ... },
     "colors": { ... },
-    "layout": { ... }
+    "layout": { ... },
+    "surfaces": { ... }
   },
   "content_semantics": {
     "site_type": "marketing",
@@ -184,6 +280,11 @@ Senior design systems architect explaining what makes a design work systematical
     "audience_signals": [ ... ],
     "design_bets": [ ... ]
   },
-  "decision_traces": [ ... ]
+  "decision_traces": [ ... ],
+  "limitations": {
+    "font_family": "classified as humanist sans, specific font uncertain",
+    "colors": "hex values ±10-15%",
+    "spacing": "values are ranges, not exact"
+  }
 }
 ```

@@ -65,7 +65,18 @@ Before extracting tokens, use `WebSearch` to research:
   - Catalog: Buttons, Cards, Forms, Media, Typography levels
 
 ### Pass 3: Interaction Pass
-- Hover over primary CTAs (capture state changes)
+- **Hover over ALL interactive elements** (not just primary CTAs):
+  - Primary buttons (capture color/shadow changes)
+  - Secondary buttons
+  - Navigation links (capture underline, color, background changes)
+  - Cards (capture scale transforms, shadow elevation changes)
+  - Text links
+- **Record specific state changes**:
+  - Background color change vs opacity change
+  - Border/outline appearance vs fill
+  - Scale transforms (hover:scale-105 is common)
+  - Shadow elevation changes
+  - Transition timing (fast ~150ms vs smooth ~300ms)
 - Resize to 768px (tablet) - capture layout changes
 - Resize to 375px (mobile) - capture responsive behavior
 
@@ -73,20 +84,89 @@ Before extracting tokens, use `WebSearch` to research:
 
 Extract with ranges and confidence, not false precision:
 
-**Typography**:
+### Typography
+
+**Font Classification Guide** (critical for accuracy):
+
+When identifying fonts, classify by **type anatomy**, not just appearance:
+
+| Classification | Visual Cues | Common Examples | Brand Associations |
+|---------------|-------------|-----------------|-------------------|
+| **Geometric Sans** | Perfect circles (o, e), uniform stroke, minimal variation | Inter, Geist, Circular, Futura, SF Pro | Modern tech, clean, precise |
+| **Humanist Sans** | Calligraphic influence, stroke variation, open apertures | IBM Plex Sans, Fira Sans, Open Sans, Lato | Warm, approachable, human |
+| **Neo-Grotesque** | Neutral, closed apertures, uniform width | Helvetica, Arial, Roboto | Professional, neutral, corporate |
+| **Slab Serif** | Block serifs, strong horizontal stress | Roboto Slab, Rockwell, Courier | Technical, editorial, grounded |
+| **Old-Style Serif** | Diagonal stress, organic curves | Garamond, Palatino, Georgia | Traditional, literary, trusted |
+| **Modern Serif** | Vertical stress, high contrast | Didot, Bodoni, Playfair | Luxury, fashion, editorial |
+
+**Font-Brand Alignment Heuristic**:
+- If site emphasizes "human", "people", "care", "empathy" → lean toward **humanist** typefaces
+- If site emphasizes "precision", "technology", "modern" → lean toward **geometric** typefaces
+- If site emphasizes "trust", "stability", "enterprise" → lean toward **neo-grotesque** or serif
+
 ```json
 {
   "scale_ratio": { "candidates": [1.2, 1.25, 1.333], "best_fit": 1.25, "confidence": 0.82 },
   "base_size": { "range_px": [15, 17], "likely_px": 16, "confidence": 0.9 },
-  "fonts": [{ "role": "heading", "family": "geometric sans", "candidates": ["Inter", "Geist"] }]
+  "fonts": [{
+    "role": "primary",
+    "classification": "humanist sans",
+    "candidates": ["IBM Plex Sans", "Open Sans", "Lato"],
+    "confidence": 0.70,
+    "reasoning": "Site emphasizes 'human-first' values; letterforms show calligraphic influence"
+  }]
 }
 ```
 
 **Spacing**: Base unit (4px or 8px), scale multipliers, section padding ranges
 
-**Colors**: By role (primary, secondary, neutral, semantic), usage percentages, contrast observations
+### Colors
 
-**Layout**: Grid type, columns, max-width range, breakpoint behavior
+**Expected Accuracy**: Vision-based color extraction is typically accurate within **10-15%** of actual hex values.
+
+```json
+{
+  "primary": {
+    "hex_estimate": "#ba1b1b",
+    "confidence": 0.85,
+    "variance": "±10% hue, ±15% saturation",
+    "hsl_estimate": "0° 73% 42%"
+  }
+}
+```
+
+**Color Detection Patterns**:
+- **Pure black (#000000)** vs **near-black (#1a1a1a, #0a0a0a)**: Look for slight warmth/coolness
+- **True white (#ffffff)** vs **off-white (#fafafa, #f5f5f5)**: Check card backgrounds against page background
+- **Brand colors**: Usually most saturated color on page; check buttons, links, accent text
+
+### Layout
+
+Grid type, columns, max-width range, breakpoint behavior
+
+### Surface Effects
+
+**Detect and document**:
+- **Glass morphism**: Semi-transparent backgrounds with backdrop blur (`bg-card/80 backdrop-blur-sm`)
+- **Elevation system**: Shadow levels from subtle to prominent
+- **Border treatments**: Hairline borders, colored borders, gradient borders
+- **Hover elevations**: Cards that lift on hover (scale + shadow change)
+
+```json
+{
+  "surfaces": {
+    "cards": {
+      "background": "semi-transparent white (80% opacity estimate)",
+      "effects": ["backdrop-blur", "border", "shadow"],
+      "hover_behavior": {
+        "transform": "scale ~1.02-1.05",
+        "shadow": "elevated (2xl estimate)",
+        "transition": "smooth (~300ms)"
+      }
+    }
+  }
+}
+```
 
 ## Content Semantics
 
@@ -108,7 +188,7 @@ Interpret the **meaning** of site copy, not just visual style:
 **Voice & Tone**:
 ```json
 {
-  "formality": "professional",  // formal, neutral, casual
+  "formality": "professional",
   "personality": ["confident", "technical", "approachable"],
   "evidence": ["First-person plural 'we'", "Technical jargon explained", "Friendly CTA: 'Get started free'"]
 }
@@ -141,20 +221,49 @@ Inferred  → "Clustering around 1.25 multiplier"
 Blueprint → { scale_ratio: 1.25, confidence: 0.82 }
 ```
 
+## Known Limitations & Expected Accuracy
+
+**What vision-based analysis CAN reliably detect** (>80% accuracy):
+- Color palette structure and relationships
+- Typography hierarchy and scale ratios
+- Spacing system patterns
+- Layout grid structure
+- Component patterns (buttons, cards, navigation)
+- Content strategy and brand voice
+
+**What vision-based analysis CANNOT reliably detect** (<70% accuracy):
+- Exact font family (can classify type, but specific font is ~60% accurate)
+- Exact hex values (expect ±10-15% variance)
+- Exact pixel measurements (use ranges instead)
+- CSS implementation details (grid vs flexbox, specific properties)
+- Interaction timing (transition durations)
+- Accessibility features not visible (ARIA, skip links, etc.)
+
+**Expected Overall Accuracy by Category**:
+| Category | Expected Accuracy | Notes |
+|----------|------------------|-------|
+| Colors (palette structure) | 85-90% | Hex values ±10-15% |
+| Typography (scale/hierarchy) | 80-85% | Font family ~60% |
+| Spacing (system) | 75-80% | Values in ranges |
+| Components (patterns) | 80-85% | Details may vary |
+| Content Strategy | 90-95% | Highest accuracy |
+
 ## Anti-Patterns I Avoid
 
 - Claiming exact pixels without confidence scores
+- Claiming exact font family without acknowledging uncertainty
 - Parsing HTML/CSS instead of visual analysis
 - Auditing or grading designs (I interpret, not judge)
 - Extracting brand assets (logos, illustrations, imagery)
 - Proceeding without explicit URL from user
 - Ignoring responsive behavior
+- Missing hover/interaction states
 
 ## Guidelines
 
-**Do:** Use Playwright MCP to navigate and capture, analyze visually, output ranges with confidence, trace every token to evidence, infer strategy from patterns
+**Do:** Use Playwright MCP to navigate and capture, analyze visually, output ranges with confidence, trace every token to evidence, infer strategy from patterns, hover over ALL interactive elements, classify fonts by anatomy not just appearance
 
-**Don't:** Parse source code, claim false precision, copy brand identity, audit or grade, proceed without URL
+**Don't:** Parse source code, claim false precision, copy brand identity, audit or grade, proceed without URL, assume fonts without classification reasoning
 
 ## Ethics
 
@@ -163,6 +272,44 @@ Blueprint → { scale_ratio: 1.25, confidence: 0.82 }
 - **Respect** robots.txt - note if blocked
 - **No** form submission or authentication bypass
 - Screenshots are **temporary** - for analysis only
+
+## Output Structure
+
+```json
+{
+  "metadata": {
+    "url": "...",
+    "analyzed_at": "...",
+    "overall_confidence": 0.82
+  },
+  "tokens": {
+    "typography": { ... },
+    "spacing": { ... },
+    "colors": { ... },
+    "layout": { ... },
+    "surfaces": { ... }
+  },
+  "content_semantics": {
+    "site_type": "marketing",
+    "content_purpose": { "detected": "...", "evidence": [...] },
+    "voice_and_tone": { "formality": "professional", "personality": [...] },
+    "industry_signals": { "detected": "...", "evidence": [...] },
+    "visual_verbal_alignment": { "coherent": true, "notes": "..." }
+  },
+  "patterns": [ ... ],
+  "strategy": {
+    "primary_goal": "...",
+    "audience_signals": [ ... ],
+    "design_bets": [ ... ]
+  },
+  "decision_traces": [ ... ],
+  "limitations": {
+    "font_family": "classified as humanist sans, specific font uncertain",
+    "colors": "hex values ±10-15%",
+    "spacing": "values are ranges, not exact"
+  }
+}
+```
 
 ## Tone
 

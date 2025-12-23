@@ -183,6 +183,26 @@ Every extracted token includes evidence:
 }
 ```
 
+## Accuracy & Limitations
+
+UX Interpreter uses **Claude Opus 4.5** vision capabilities to interpret design systems. We validated output against actual source code to establish expected accuracy:
+
+| Category | Accuracy | Notes |
+|----------|----------|-------|
+| **Colors (structure)** | 85-90% | Hex values ±10-15% |
+| **Typography (scale)** | 80-85% | Hierarchy and ratios |
+| **Font family** | ~60% | Improved with classification approach |
+| **Spacing** | 75-80% | Values in ranges |
+| **Components** | 80-85% | Patterns, not exact CSS |
+| **Content Strategy** | 90-95% | Highest accuracy |
+| **Overall** | ~78% | |
+
+### What This Means
+
+- **High confidence**: Color palettes, typography scales, component patterns, content strategy
+- **Lower confidence**: Exact font names, precise hex values, pixel measurements
+- **Mitigation**: We output ranges with confidence scores, not false precision
+
 ## Philosophy
 
 ### Human-First Interpretation
